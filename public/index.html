@@ -9,7 +9,8 @@
 <meta property="og:description" content="Lifelike, animated characters that listen, speak and react in real time.">
 <meta property="og:image" content="/cast/F13/neutral.jpg">
 <meta name="theme-color" content="#121a33">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121a33'/%3E%3Cpath d='M32 32c-6-8-11-11-16-11a11 11 0 0 0 0 22c5 0 10-3 16-11zm0 0c6 8 11 11 16 11a11 11 0 0 0 0-22c-5 0-10 3-16 11z' fill='none' stroke='%23d9b26a' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="icon" href="/brand/favicon-dark.png" type="image/png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon-dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -46,7 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 header.top{position:sticky;top:0;z-index:20;background:rgba(18,26,51,.92);backdrop-filter:blur(10px);color:#fff}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-size:1.55rem;font-weight:600;letter-spacing:.01em}
-.logo svg{width:38px;height:22px}
+.logo .mark{height:34px;width:auto;flex:none}
 .logo i{font-style:italic;color:var(--gold)}
 nav.links{display:flex;gap:26px;font-size:.95rem}
 nav.links a{text-decoration:none;opacity:.85}
@@ -166,6 +167,8 @@ form.contact .btn{align-self:flex-start}
 footer{background:var(--night);color:#9ea6c4;padding:40px 0;font-size:.9rem}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
 footer .logo{color:#fff;font-size:1.3rem}
+footer .logo .mark{height:30px}
+@media (max-width:520px){header.top .logo{gap:8px;font-size:1.25rem;white-space:nowrap}header.top .logo .mark{height:26px}header.top .btn{white-space:nowrap;font-size:.9rem;padding:8px 14px!important}}
 
 /* ---------- the stage (live demo) ---------- */
 #stage{position:fixed;inset:0;z-index:50;background:var(--night);color:#fff;display:flex;flex-direction:column;overflow:auto}
@@ -268,7 +271,7 @@ dialog .row{display:flex;gap:10px;margin-top:12px}
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="L'Infini Studio, home"><svg style="color:var(--gold)"><use href="#inf"/></svg><span>L'Infini <i>Studio</i></span></a>
+    <a class="logo" href="#top" aria-label="L'Infini Studio, home"><img class="mark" src="/brand/mark-white.webp" alt="" width="260" height="128"><span>L'Infini <i>Studio</i></span></a>
     <nav class="links" aria-label="Main">
       <a href="#uses">What they're for</a><a href="#cast">Meet the cast</a><a href="#how">How it works</a><a href="#studio">Work with us</a>
     </nav>
@@ -391,8 +394,8 @@ dialog .row{display:flex;gap:10px;margin-top:12px}
 
 <footer>
   <div class="wrap">
-    <a class="logo" href="#top"><svg style="color:var(--gold)"><use href="#inf"/></svg><span>L'Infini <i>Studio</i></span></a>
-    <span>© <span id="yr">2026</span> L'Infini Innovations LLC · New York · <a href="/studio" style="color:inherit;opacity:.6">Studio</a></span>
+    <a class="logo" href="#top"><img class="mark" src="/brand/mark-white.webp" alt="" width="260" height="128"><span>L'Infini <i>Studio</i></span></a>
+    <span>© <span id="yr">2026</span> L'Infini Innovations LLC · New York · <a href="https://app.linfinistudio.com" style="color:inherit">App Workshop</a> · <a href="/studio" style="color:inherit;opacity:.6">Studio</a></span>
   </div>
 </footer>
 
@@ -400,7 +403,7 @@ dialog .row{display:flex;gap:10px;margin-top:12px}
 <div class="curtain" id="curtain" hidden><div class="half l"></div><div class="half r"></div></div>
 <div id="stage" hidden role="dialog" aria-modal="true" aria-labelledby="sceneTitle">
   <div class="stagebar">
-    <span class="logo"><svg style="color:var(--gold)"><use href="#inf"/></svg><span>L'Infini <i>Studio</i></span></span>
+    <span class="logo"><img class="mark" src="/brand/mark-white.webp" alt="" width="260" height="128"><span>L'Infini <i>Studio</i></span></span>
     <span class="right"><span class="bgswitch" role="group" aria-label="Backdrop"><button type="button" data-bg="scene" aria-pressed="true">Scene</button><button type="button" data-bg="photo" aria-pressed="false">Photo</button></span><span class="clock" id="clock"></span></span>
   </div>
   <div class="stagebody" id="liveView">

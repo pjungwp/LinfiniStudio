@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Studio · L'Infini Studio</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121a33'/%3E%3Cpath d='M32 32c-6-8-11-11-16-11a11 11 0 0 0 0 22c5 0 10-3 16-11zm0 0c6 8 11 11 16 11a11 11 0 0 0 0-22c-5 0-10 3-16 11z' fill='none' stroke='%23d9b26a' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="icon" href="/brand/favicon-dark.png" type="image/png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon-dark.png">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <script src="demos.js?v=2"></script>
 <style>
@@ -23,7 +24,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 header{background:var(--ink);color:#fff}
 header .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
-.logo{font-family:var(--serif);font-size:1.45rem;text-decoration:none;color:#fff}
+.logo{font-family:var(--serif);font-size:1.45rem;text-decoration:none;color:#fff;display:inline-flex;align-items:center;gap:10px}
+.logo .mark{height:30px;width:auto}
 .logo i{color:var(--gold)}
 .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
 main.wrap{padding-top:26px;padding-bottom:60px;display:flex;flex-direction:column;gap:22px}
@@ -85,7 +87,7 @@ th{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mu
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="/">L'Infini <i>Studio</i></a><span><button class="btn sm" id="refresh" hidden>Refresh</button> <button class="btn sm" id="logout" hidden>Sign out</button></span></div></header>
+<header><div class="wrap"><a class="logo" href="/"><img class="mark" src="/brand/mark-white.webp" alt="" width="260" height="128"><span>L'Infini <i>Studio</i></span></a><span><button class="btn sm" id="refresh" hidden>Refresh</button> <button class="btn sm" id="logout" hidden>Sign out</button></span></div></header>
 
 <section id="login">
   <form class="panel" id="loginForm">
