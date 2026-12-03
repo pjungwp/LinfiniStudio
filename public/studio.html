@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Studio · L'Infini Studio</title>
+<link rel="icon" href="/brand/favicon-dark.png" type="image/png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon-dark.png">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script src="demos.js?v=2"></script>
+<style>
+@font-face{font-family:"Cormorant";src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant";src:url(fonts/cormorant-garamond-latin-600-italic.woff2) format("woff2");font-weight:600;font-style:italic;font-display:swap}
+:root{--ink:#121a33;--night:#0b1024;--cream:#f7f2e8;--paper:#fffdf8;--gold:#d9b26a;--gold-2:#b8893a;--text:#1d2233;--muted:#5d6278;--line:#e4dccb;--ok:#2c7a57;--bad:#b0405a;--amber:#9a6412;
+  --serif:"Cormorant",Georgia,serif;--sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);background:var(--cream);color:var(--text);font-size:16px;line-height:1.5}
+h1,h2{font-family:var(--serif);font-weight:600;margin:0;line-height:1.1}
+h2{font-size:1.9rem}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--ink);color:#fff}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+.logo{font-family:var(--serif);font-size:1.45rem;text-decoration:none;color:#fff;display:inline-flex;align-items:center;gap:10px}
+.logo .mark{height:30px;width:auto}
+.logo i{color:var(--gold)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+main.wrap{padding-top:26px;padding-bottom:60px;display:flex;flex-direction:column;gap:22px}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--gold-2)}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--night)}
+.btn.bad{color:var(--bad);border-color:#e3c3cb}
+.btn.sm{padding:5px 11px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+header .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:.9rem}
+input,select,textarea{font-weight:400;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 16px;align-items:end}
+.grid .wide{grid-column:span 2}
+.err{color:var(--bad);font-weight:700;min-height:1.4em}
+.ok{color:var(--ok);font-weight:700}
+#login{min-height:calc(100vh - 62px);display:grid;place-items:center;padding:20px}
+#login form{max-width:400px;width:100%}
+/* status strip */
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.stat b{display:block;font-family:var(--serif);font-size:2.1rem;line-height:1}
+.stat span{color:var(--muted);font-size:.88rem}
+.bar{height:8px;border-radius:99px;background:#efe8d8;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--gold-2)}
+.bar i.hot{background:var(--bad)}
+.kill{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-radius:18px;padding:14px 20px;font-weight:700}
+.kill.on{background:#e3f1e9;color:var(--ok)}
+.kill.off{background:#f8e3e7;color:var(--bad)}
+@media (max-width:820px){.strip{grid-template-columns:1fr 1fr}}
+/* codes */
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.04em;cursor:pointer}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:99px}
+.pill.ok{background:#e3f1e9;color:var(--ok)} .pill.off,.pill.expired{background:#eee;color:#666} .pill.used{background:#f8e3e7;color:var(--bad)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.tablewrap{overflow-x:auto}
+.newcode{border:2px solid var(--gold);background:#fbf4e4;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.newcode .big{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.6rem;font-weight:700;letter-spacing:.06em}
+.newcode textarea{min-height:110px;font-size:.92rem}
+.days{display:flex;gap:6px;align-items:flex-end;height:120px;padding-top:10px}
+.days div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:.7rem;color:var(--muted)}
+.days i{display:block;width:100%;background:var(--gold);border-radius:6px 6px 0 0;min-height:2px}
+.days i.over{background:var(--bad)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:9}
+.rec td{vertical-align:middle}
+.rec .cat td{background:#f3eee3;font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.rec .prog{font-size:.88rem;color:var(--amber);font-weight:700}
+.rec .done{color:var(--ok);font-weight:700}
+.flag{color:var(--amber);font-size:.85rem}
+.cols{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.grid .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/"><img class="mark" src="/brand/mark-white.webp" alt="" width="260" height="128"><span>L'Infini <i>Studio</i></span></a><span><button class="btn sm" id="refresh" hidden>Refresh</button> <button class="btn sm" id="logout" hidden>Sign out</button></span></div></header>
+
+<section id="login">
+  <form class="panel" id="loginForm">
+    <h2>Studio</h2>
+    <p class="muted">Manage live demo access: guest codes, minutes and limits.</p>
+    <label>Studio password <input type="password" id="pw" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr"></p>
+    <button class="btn ink" type="submit">Sign in</button>
+  </form>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <div class="kill" id="kill"><span id="killText"></span><button class="btn" id="killBtn" type="button"></button></div>
+
+  <div class="strip">
+    <div class="stat"><b id="sToday">0</b><span id="sTodayOf">minutes used today</span><div class="bar"><i id="sTodayBar"></i></div></div>
+    <div class="stat"><b id="sSessions">0</b><span>conversations today</span></div>
+    <div class="stat"><b id="sWeek">0</b><span>minutes in the last 7 days</span></div>
+    <div class="stat"><b id="sCodes">0</b><span>guest codes working</span></div>
+  </div>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>New guest code</h2>
+      <p class="muted small">Give one code per person or group, so you can see who used what and switch off just theirs.</p>
+      <form class="grid" id="newForm">
+        <label class="wide">Who it's for <input id="nLabel" placeholder="e.g. Dr. Smith, ACOG panel" maxlength="80" required></label>
+        <label>Minutes <input id="nMin" type="number" min="1" max="6000" value="20" required></label>
+        <label>Valid for (days) <input id="nDays" type="number" min="0" max="3650" value="30" required><span class="muted small" style="font-weight:400">0 = never expires</span></label>
+        <label>Code (optional) <input id="nCode" placeholder="made for you" maxlength="32" style="text-transform:uppercase"></label>
+        <label class="wide">Private note (optional) <input id="nNote" maxlength="300"></label>
+        <button class="btn gold" type="submit">Create code</button>
+      </form>
+      <p class="err" id="newErr"></p>
+      <div class="newcode" id="newOut" hidden>
+        <div class="muted small">New code for <b id="noLabel"></b></div>
+        <div class="big" id="noCode"></div>
+        <label>Invitation to send <textarea id="noMsg"></textarea></label>
+        <div class="acts"><button class="btn sm ink" type="button" id="copyCode">Copy code</button><button class="btn sm" type="button" id="copyMsg">Copy invitation</button></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Limits</h2>
+      <form class="grid" id="setForm">
+        <label>Daily ceiling (minutes, everyone) <input id="dMin" type="number" min="0" max="1440"></label>
+        <label>Longest conversation (minutes) <input id="mMin" type="number" min="1" max="30"></label>
+        <label>Conversations per network per hour <input id="ipH" type="number" min="1" max="100"></label>
+        <label style="flex-direction:row;align-items:center;gap:10px" class="wide"><input type="checkbox" id="open" style="width:20px;height:20px"> Open to everyone (no code needed; the limits above still apply)</label>
+        <button class="btn ink" type="submit">Save limits</button>
+      </form>
+      <p class="muted small" id="setNote"></p>
+      <h2 style="margin-top:6px;font-size:1.5rem">Last 14 days</h2>
+      <div class="days" id="days"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap">
+      <h2>Guest codes</h2>
+      <label style="flex-direction:row;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="showOld"> Show switched off, expired and used up</label>
+    </div>
+    <div class="tablewrap"><table id="codes"><thead><tr><th>Code</th><th>Who</th><th>Minutes used</th><th>Conversations</th><th>Last used</th><th>Expires</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="muted" id="noCodes" hidden>No guest codes yet. Create one above.</p>
+  </section>
+
+  <section class="panel" id="recPanel">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap">
+      <div><h2>Sample recordings</h2><p class="muted small" style="margin-top:6px;max-width:70ch">Each demo's sample lines are recorded once with the live voice, trimmed, saved and then locked. Visitors play them for free. Recording uses your OpenAI key (a few cents per demo) and takes about a minute per demo. Use Chrome, keep this tab open and your sound on.</p></div>
+      <button class="btn gold" id="recAll" type="button">Record all missing samples</button>
+    </div>
+    <div class="tablewrap"><table class="rec" id="recTable"><thead><tr><th>Demo</th><th>Lines</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+    <audio id="recEar" hidden></audio>
+  </section>
+
+  <section class="panel">
+    <h2>Recent conversations</h2>
+    <div class="tablewrap"><table id="recent"><thead><tr><th>When</th><th>Who</th><th>Character</th><th>Minutes</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const { CATEGORIES, DEMOS, aiLines } = window.LINFINI_DEMOS;
+const NAMES = Object.fromEntries(Object.entries(DEMOS).map(([id, d]) => [id, `${d.name} · ${d.chip}`]));
+let pw = (() => { try { return sessionStorage.getItem("linfini.studio") || ""; } catch { return ""; } })(), DATA = null;
+
+async function api(action, extra = {}) {
+  const r = await fetch("/api/admin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw, action, ...extra }) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && action !== "login") { signOut(); throw new Error("Please sign in again."); }
+  if (!r.ok) throw new Error(j.error || "Something went wrong.");
+  return j;
+}
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2200); }
+function signOut() { pw = ""; try { sessionStorage.removeItem("linfini.studio"); } catch {} $("app").hidden = true; $("login").hidden = false; $("logout").hidden = $("refresh").hidden = true; }
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("loginErr").textContent = ""; pw = $("pw").value;
+  try { await api("login"); try { sessionStorage.setItem("linfini.studio", pw); } catch {} $("pw").value = ""; enter(); }
+  catch (err) { $("loginErr").textContent = err.message; }
+});
+$("logout").addEventListener("click", signOut);
+$("refresh").addEventListener("click", () => load().then(() => toast("Up to date")));
+async function enter() { $("login").hidden = true; $("app").hidden = false; $("logout").hidden = $("refresh").hidden = false; await load(); await loadSamples(); }
+
+async function load() {
+  try { DATA = await api("overview"); } catch (err) { toast(err.message); return; }
+  render();
+}
+const mins = (sec) => Math.round((sec || 0) / 6) / 10;
+const when = (iso) => iso ? new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—";
+function render() {
+  const { settings: s, codes, days, recent } = DATA;
+  // the switch
+  $("kill").className = "kill " + (s.paused ? "off" : "on");
+  $("killText").textContent = s.paused ? "Live demos are paused. Nobody can start a conversation." : `Live demos are on${s.open ? ", open to everyone" : ", for guest codes only"}.`;
+  $("killBtn").textContent = s.paused ? "Turn live demos back on" : "Pause all live demos";
+  $("killBtn").className = "btn " + (s.paused ? "ink" : "bad");
+  // numbers
+  const today = days[0], used = mins(today.seconds), pct = s.dailyMinutes ? Math.min(100, (today.seconds / 60 / s.dailyMinutes) * 100) : 100;
+  $("sToday").textContent = used; $("sTodayOf").textContent = `of ${s.dailyMinutes} minutes used today` + (today.refused ? ` · ${today.refused} turned away` : "");
+  $("sTodayBar").style.width = pct + "%"; $("sTodayBar").className = pct >= 90 ? "hot" : "";
+  $("sSessions").textContent = today.sessions || 0;
+  $("sWeek").textContent = mins(days.slice(0, 7).reduce((a, d) => a + (d.seconds || 0), 0));
+  $("sCodes").textContent = codes.filter((c) => c.state === "ok").length;
+  // limits
+  $("dMin").value = s.dailyMinutes; $("mMin").value = s.maxMinutes; $("ipH").value = s.perIpHour; $("open").checked = s.open;
+  $("setNote").textContent = `At most about ${Math.floor(s.dailyMinutes / Math.max(1, s.maxMinutes))} full-length conversations a day across all guests.`;
+  // chart
+  const top = Math.max(s.dailyMinutes, ...days.map((d) => d.seconds / 60), 1);
+  $("days").innerHTML = days.slice().reverse().map((d) => `<div title="${d.day}: ${mins(d.seconds)} min, ${d.sessions || 0} conversations"><i class="${d.seconds / 60 > s.dailyMinutes ? "over" : ""}" style="height:${(d.seconds / 60 / top) * 100}%"></i>${d.day.slice(8)}</div>`).join("");
+  // codes
+  const show = codes.filter((c) => $("showOld").checked || c.state === "ok");
+  $("noCodes").hidden = codes.length > 0;
+  $("codes").querySelector("tbody").innerHTML = show.map((c) => {
+    const p = Math.min(100, (c.usedSec / 60 / c.allowanceMin) * 100), pill = { ok: ["ok", "Working"], off: ["off", "Switched off"], expired: ["expired", "Expired"], "used up": ["used", "Used up"] }[c.state];
+    return `<tr data-code="${esc(c.code)}">
+      <td><span class="code" title="Click to copy">${esc(c.code)}</span><br><span class="pill ${pill[0]}">${pill[1]}</span></td>
+      <td>${esc(c.label) || "<span class=muted>—</span>"}${c.note ? `<div class="muted small">${esc(c.note)}</div>` : ""}</td>
+      <td style="min-width:150px">${mins(c.usedSec)} of ${c.allowanceMin}<div class="bar"><i class="${p >= 90 ? "hot" : ""}" style="width:${p}%"></i></div></td>
+      <td>${c.sessions || 0}</td><td>${when(c.lastUsed)}</td><td>${c.expires || "Never"}</td>
+      <td><div class="acts">
+        <button class="btn sm" data-a="add10">+10 min</button><button class="btn sm" data-a="extend">+30 days</button>
+        <button class="btn sm" data-a="toggle">${c.active ? "Switch off" : "Switch on"}</button>
+        <button class="btn sm" data-a="edit">Edit</button><button class="btn sm bad" data-a="delete">Delete</button></div></td></tr>`;
+  }).join("");
+  // recent
+  $("recent").querySelector("tbody").innerHTML = recent.length ? recent.map((r) => `<tr><td>${when(new Date(r.start).toISOString())}</td><td>${esc(r.label)} <span class="muted small">${r.code === "OPEN" ? "" : esc(r.code)}</span></td><td>${esc(NAMES[r.character] || r.character)}</td>
+    <td>${r.charged === null ? `<span class="muted" title="The page did not report back; the full ${mins(r.reserved)} minutes are counted">${mins(r.reserved)} (reserved)</span>` : mins(r.charged)}</td></tr>`).join("") : `<tr><td colspan="4" class="muted">No conversations yet.</td></tr>`;
+}
+$("showOld").addEventListener("change", () => DATA && render());
+
+$("killBtn").addEventListener("click", async () => {
+  const pause = !DATA.settings.paused;
+  if (pause && !confirm("Pause all live demos now? Conversations already running will finish.")) return;
+  try { await api("settings", { settings: { paused: pause } }); await load(); toast(pause ? "Live demos paused" : "Live demos are on"); } catch (err) { toast(err.message); }
+});
+$("setForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if ($("open").checked && !DATA.settings.open && !confirm("Open live demos to everyone, with no code? The daily ceiling and network limit still apply.")) return;
+  try { await api("settings", { settings: { dailyMinutes: +$("dMin").value, maxMinutes: +$("mMin").value, perIpHour: +$("ipH").value, open: $("open").checked } }); await load(); toast("Limits saved"); }
+  catch (err) { toast(err.message); }
+});
+
+$("newForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("newErr").textContent = "";
+  try {
+    const { code: c } = await api("create", { label: $("nLabel").value, minutes: +$("nMin").value, days: +$("nDays").value, code: $("nCode").value, note: $("nNote").value });
+    $("noLabel").textContent = c.label; $("noCode").textContent = c.code;
+    $("noMsg").value = `Hi${c.label ? " " + c.label.split(/[,·]/)[0].trim() : ""},\n\nHere's your guest code for the live character demos at L'Infini Studio:\n\n${c.code}\n\nGo to ${location.origin}/#cast, pick a character and enter the code when asked. You have ${c.allowanceMin} minutes of conversation${c.expires ? `, until ${new Date(c.expires + "T12:00:00").toLocaleDateString([], { month: "long", day: "numeric", year: "numeric" })}` : ""}. You'll need a microphone; Chrome, Edge or Safari work best.\n\nEnjoy, and I'd love to hear what you think!`;
+    $("newOut").hidden = false; e.target.reset(); $("nMin").value = 20; $("nDays").value = 30; await load();
+  } catch (err) { $("newErr").textContent = err.message; }
+});
+const copy = (t, msg) => navigator.clipboard.writeText(t).then(() => toast(msg), () => toast("Couldn't copy; select it instead."));
+$("copyCode").addEventListener("click", () => copy($("noCode").textContent, "Code copied"));
+$("copyMsg").addEventListener("click", () => copy($("noMsg").value, "Invitation copied"));
+
+$("codes").addEventListener("click", async (e) => {
+  const tr = e.target.closest("tr[data-code]"); if (!tr) return; const code = tr.dataset.code, c = DATA.codes.find((x) => x.code === code);
+  if (e.target.classList.contains("code")) return copy(code, "Code copied");
+  const a = e.target.dataset.a; if (!a) return;
+  let update = null;
+  if (a === "add10") update = { addMinutes: 10 };
+  if (a === "extend") update = { extendDays: 30 };
+  if (a === "toggle") update = { active: !c.active };
+  if (a === "edit") {
+    const label = prompt("Who it's for", c.label); if (label === null) return;
+    const minutes = prompt("Total minutes allowed", c.allowanceMin); if (minutes === null) return;
+    const expires = prompt("Expires on (YYYY-MM-DD, or leave empty for never)", c.expires || ""); if (expires === null) return;
+    const reset = c.usedSec > 0 && confirm(`Also reset the ${mins(c.usedSec)} minutes used so far to zero?`);
+    update = { label, minutes: +minutes, expires: expires.trim(), ...(reset ? { resetUsage: true } : {}) };
+  }
+  try {
+    if (a === "delete") { if (!confirm(`Delete ${code}${c.label ? " (" + c.label + ")" : ""}? It stops working at once.`)) return; await api("delete", { code }); toast("Deleted"); }
+    else { await api("update", { code, update }); toast("Saved"); }
+    await load();
+  } catch (err) { toast(err.message); }
+});
+
+/* ---------------- sample recordings ---------------- */
+let SAMP = {}, busy = false;
+const sapi = async (body) => { const r = await fetch("/api/samples", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw, ...body }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong."); return j; };
+async function loadSamples() { try { SAMP = (await sapi({ action: "list" })).samples; renderRec(); } catch (err) { toast(err.message); } }
+const progress = {};
+function renderRec() {
+  const rows = [];
+  for (const cat of CATEGORIES) {
+    rows.push(`<tr class="cat"><td colspan="4">${esc(cat.label)}</td></tr>`);
+    for (const [id, d] of Object.entries(DEMOS).filter(([, d]) => d.category === cat.id)) {
+      const s = SAMP[id] || { have: [], need: aiLines(id).map((l) => l.i), locked: false, low: [] }, p = progress[id];
+      const status = p ? `<span class="prog">${esc(p)}</span>` : s.locked ? `<span class="done">✓ Recorded ${new Date(s.recordedAt).toLocaleDateString([], { month: "short", day: "numeric" })}, locked</span>${s.low?.length ? `<div class="flag">Check line${s.low.length > 1 ? "s" : ""} ${s.low.map((i) => aiLines(id).findIndex((l) => l.i === i) + 1).join(", ")}: the transcript didn't match the script closely</div>` : ""}`
+        : s.have.length ? `${s.have.length} of ${s.need.length} recorded` : `<span class="muted">Not recorded</span>`;
+      const acts = s.locked ? `<button class="btn sm" data-r="preview" data-id="${id}">▶ Preview</button><button class="btn sm bad" data-r="delete" data-id="${id}">Delete samples…</button>`
+        : `<button class="btn sm gold" data-r="record" data-id="${id}" ${busy ? "disabled" : ""}>Record samples</button>`;
+      rows.push(`<tr><td><b>${esc(d.name)}</b> <span class="muted small">· ${esc(d.chip)}</span></td><td>${s.need.length}</td><td>${status}</td><td><div class="acts">${acts}</div></td></tr>`);
+    }
+  }
+  $("recTable").querySelector("tbody").innerHTML = rows.join(""); $("recAll").disabled = busy || Object.values(SAMP).every((s) => s.locked);
+}
+$("recTable").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-r]"); if (!b) return; const id = b.dataset.id;
+  if (b.dataset.r === "record") { if (confirm(`Record the ${aiLines(id).length} sample lines for ${DEMOS[id].name} now? Once saved they are locked.`)) await recordDemo(id); }
+  if (b.dataset.r === "preview") previewDemo(id);
+  if (b.dataset.r === "delete") {
+    if (!confirm(`Delete ${DEMOS[id].name}'s recorded samples? Visitors will see "Sample coming soon" until you record them again.`)) return;
+    if (prompt('Type DELETE to confirm.') !== "DELETE") return;
+    try { await sapi({ action: "delete", demo: id }); toast("Samples deleted"); await loadSamples(); } catch (err) { toast(err.message); }
+  }
+});
+$("recAll").addEventListener("click", async () => {
+  const todo = Object.keys(DEMOS).filter((id) => !SAMP[id]?.locked); if (!todo.length) return;
+  if (!confirm(`Record samples for ${todo.length} demo${todo.length > 1 ? "s" : ""} now? This takes a few minutes. Keep this tab open.`)) return;
+  for (const id of todo) if (!(await recordDemo(id))) break;
+});
+async function recordDemo(id) {
+  if (busy) return false; busy = true; renderRec();
+  const lines = aiLines(id), have = new Set(SAMP[id]?.have || []); let ok = true;
+  try {
+    for (let k = 0; k < lines.length; k++) {
+      const l = lines[k]; if (have.has(l.i)) continue;
+      let take = null;
+      for (let attempt = 1; attempt <= 3 && !take; attempt++) {
+        progress[id] = `Recording line ${k + 1} of ${lines.length}${attempt > 1 ? ` (try ${attempt})` : ""}…`; renderRec();
+        const t = await captureLine(id, l);
+        if (t.error) { if (attempt === 3 || /locked|password/i.test(t.error)) throw new Error(t.error); continue; }
+        if (t.fidelity < 0.6 && attempt < 3) continue;       // the voice changed the words: try again
+        take = t;
+      }
+      progress[id] = `Saving line ${k + 1} of ${lines.length}…`; renderRec();
+      await sapi({ action: "save", demo: id, i: l.i, audio: take.b64, mime: "audio/wav", transcript: take.transcript, fidelity: take.fidelity });
+    }
+    progress[id] = "Locking…"; renderRec();
+    await sapi({ action: "lock", demo: id }); toast(`${DEMOS[id].name}: samples saved and locked`);
+  } catch (err) { ok = false; toast(`${DEMOS[id].name}: ${err.message}`); }
+  delete progress[id]; busy = false; await loadSamples(); return ok;
+}
+
+// One line: a short live session reads it once; the reply is recorded here, trimmed and turned into a WAV file.
+function captureLine(demo, line) {
+  return new Promise(async (resolve) => {
+    let pc, dc, ctx, rec, chunks = [], transcript = "", heard = 0, lastLoud = 0, done = false, an, abuf, poll, cap;
+    const finish = async (error) => {
+      if (done) return; done = true; clearInterval(poll); clearTimeout(cap);
+      const close = () => { try { dc?.close(); } catch {} try { pc?.close(); } catch {} try { ctx?.close(); } catch {} };
+      if (error || !rec) { close(); return resolve({ error: error || "Nothing was recorded." }); }
+      rec.onstop = async () => {
+        close();
+        try {
+          const raw = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+          const b64 = await toWav(raw);
+          resolve({ b64, transcript: transcript.trim(), fidelity: fidelity(line.ai, transcript) });
+        } catch (e) { resolve({ error: "The recording could not be processed: " + e.message }); }
+      };
+      try { rec.stop(); } catch { close(); resolve({ error: "The recording could not be stopped." }); }
+    };
+    cap = setTimeout(() => finish(heard ? null : "The voice did not start speaking."), 40000);
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const silent = ctx.createMediaStreamDestination(), osc = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0; osc.connect(g).connect(silent); osc.start();   // no microphone: the voice hears silence
+      pc = new RTCPeerConnection(); silent.stream.getAudioTracks().forEach((t) => pc.addTrack(t, silent.stream)); dc = pc.createDataChannel("oai-events");
+      pc.addEventListener("track", (e) => {
+        const ms = new MediaStream([e.track]); const ear = $("recEar"); ear.srcObject = ms; ear.play().catch(() => {});
+        try { rec = new MediaRecorder(ms); rec.ondataavailable = (ev) => ev.data.size && chunks.push(ev.data); rec.start(250); } catch { finish("This browser cannot record audio. Use Chrome."); }
+        try { an = ctx.createAnalyser(); an.fftSize = 1024; abuf = new Uint8Array(1024); ctx.createMediaStreamSource(ms).connect(an); } catch { an = null; }
+        poll = setInterval(() => {                     // stop when she has spoken and then stayed quiet
+          if (!an) return; an.getByteTimeDomainData(abuf); let s = 0; for (const v of abuf) s += (v - 128) ** 2; const rms = Math.sqrt(s / abuf.length), now = performance.now();
+          if (rms > 3) { if (!heard) heard = now; lastLoud = now; }
+          if (heard && now - lastLoud > 1800 && transcript.trim()) finish();
+        }, 100);
+      });
+      dc.addEventListener("message", (e) => {
+        let m; try { m = JSON.parse(e.data); } catch { return; }
+        if (m.type === "session.started") dc.send(JSON.stringify({ type: "session.instructions.append", delegation_id: null, content: "Message from the app: begin now. Say the line once, exactly, then stop." }));
+        if (m.type === "session.output_transcript.delta") transcript += m.delta || "";
+        if (m.type === "session.closed") finish();
+        if (m.type === "error") console.warn("voice service:", m.error?.message);
+      });
+      await pc.setLocalDescription(await pc.createOffer());
+      await new Promise((ok) => { if (pc.iceGatheringState === "complete") return ok(); const t = setTimeout(ok, 6000); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); ok(); } }); });
+      const r = await fetch("/api/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw, record: { demo, i: line.i }, sdp: pc.localDescription.sdp }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return finish([j.error || "The voice service refused the session.", j.detail].filter(Boolean).join(" "));
+      await pc.setRemoteDescription({ type: "answer", sdp: j.transport.sdp });
+    } catch (err) { finish(err.message); }
+  });
+}
+// Decode, trim the silence at both ends, mix to mono, resample to 24 kHz and write a 16-bit WAV (base64).
+async function toWav(blob) {
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const audio = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close();
+  const n = audio.length, ch = audio.numberOfChannels, mono = new Float32Array(n);
+  for (let c = 0; c < ch; c++) { const d = audio.getChannelData(c); for (let k = 0; k < n; k++) mono[k] += d[k] / ch; }
+  const thr = 0.012, sr = audio.sampleRate; let a = 0, b = n - 1;
+  while (a < n && Math.abs(mono[a]) < thr) a++; while (b > a && Math.abs(mono[b]) < thr) b--;
+  if (b <= a) throw new Error("the recording was silent");
+  a = Math.max(0, a - Math.round(0.12 * sr)); b = Math.min(n - 1, b + Math.round(0.3 * sr));
+  const OUT = 24000, len = Math.ceil(((b - a) / sr) * OUT), off = new OfflineAudioContext(1, len, OUT);
+  const src = off.createBufferSource(), cut = off.createBuffer(1, b - a, sr); cut.copyToChannel(mono.subarray(a, b), 0); src.buffer = cut; src.connect(off.destination); src.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf), w = (o, s) => { for (let k = 0; k < s.length; k++) v.setUint8(o + k, s.charCodeAt(k)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, OUT, true); v.setUint32(28, OUT * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, pcm.length * 2, true);
+  for (let k = 0; k < pcm.length; k++) { const x = Math.max(-1, Math.min(1, pcm[k])); v.setInt16(44 + k * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+  let bin = ""; const bytes = new Uint8Array(buf); for (let k = 0; k < bytes.length; k += 0x8000) bin += String.fromCharCode(...bytes.subarray(k, k + 0x8000));
+  return btoa(bin);
+}
+// How closely the spoken transcript matches the script (0–1), by shared letter pairs; works for any script.
+function fidelity(script, said) {
+  const norm = (s) => String(s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  const pairs = (s) => { const out = new Map(); for (let k = 0; k < s.length - 1; k++) { const p = s.slice(k, k + 2); out.set(p, (out.get(p) || 0) + 1); } return out; };
+  const A = pairs(norm(script)), B = pairs(norm(said)); let hit = 0, tot = 0;
+  for (const [p, c] of A) { tot += c; hit += Math.min(c, B.get(p) || 0); } for (const c of B.values()) tot += c;
+  return tot ? (2 * hit) / tot : 0;
+}
+function previewDemo(id) {
+  const ear = $("recEar"), lines = aiLines(id), v = SAMP[id]?.v || 0; let k = 0;
+  ear.srcObject = null; const next = () => { if (k >= lines.length) { toast("Preview finished"); return; } toast(`${DEMOS[id].name}: line ${k + 1} of ${lines.length}`); ear.src = `/api/samples?demo=${id}&i=${lines[k].i}&v=${v}`; k++; ear.onended = () => setTimeout(next, 400); ear.play().catch(() => toast("Couldn't play the sample.")); };
+  next();
+}
+
+if (pw) api("login").then(enter, signOut);
+setInterval(() => { if (!$("app").hidden && document.visibilityState === "visible") load(); }, 60000);
+</script>
+</body>
+</html>
