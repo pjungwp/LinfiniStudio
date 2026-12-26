@@ -56,8 +56,8 @@ export const cast=[
   ['Light Pacific Northwest American, low and relaxed','cedar','meridian'],
   ['Light Indian English from Mumbai, crisp and bright','shimmer','aabha'],
   ['Subtle French inflection in English, expressive','coral','halo'],
-  ['Gentle London English, warm and direct','sage','marin'],
-  ['Light Australian English, patient and clear','marin','pearl'],
+  ['Light Nigerian English from Lagos, warm and direct','sage','marin'],
+  ['English with a gentle Korean accent from Seoul, patient and clear','marin','noeul'],
   ['Subtle Spanish inflection in English, reflective','ash','stone']
 ]
 const quiet=[
