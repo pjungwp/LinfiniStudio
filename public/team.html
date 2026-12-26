@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team · L’Infini Studio</title>
+<link rel="stylesheet" href="/team.css">
+<link rel="icon" href="/brand/favicon-dark.png">
+<script defer src="/team.js"></script>
+</head>
+<body>
+<header><div class="wrap"><a href="/" class="logo">L’Infini <em>Studio</em></a><span class="label">Private workspace</span><button id="logout" hidden>Lock studio</button></div></header>
+<main class="wrap">
+<section id="gate" hidden>
+<div class="intro"><div class="star">✦</div><small>L’INFINI INNOVATIONS</small><h1>The studio<br>is yours.</h1><p>Private access for the executive producer.</p></div>
+<form id="signin" method="post" action="/api/team">
+<small>SECURE ACCESS</small><h2 id="loginTitle">Sign in</h2>
+<div id="enroll" hidden><p>Choose your private Studio-Enrollment.json file. It can only be used once.</p>
+<input id="kit" type="file" accept=".json,application/json">
+<div id="scan" hidden><p>Scan with your authenticator, or enter this key manually. Keep a secure backup.</p><img id="qr" alt="Authenticator setup"><code id="secret"></code></div></div>
+<div id="credentials">
+<label><span id="passLabel">Studio team password</span><input type="password" id="password" autocomplete="current-password" minlength="14" maxlength="256" required></label>
+<label>Authenticator code<input id="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" autocomplete="one-time-code"></label>
+<button class="primary" id="loginButton">Unlock studio →</button></div>
+<p class="error" role="alert" id="authError"></p><button type="button" id="switch">First visit? Set up access</button>
+</form></section>
+<section id="desk" hidden>
+<div class="top"><div><small>EXECUTIVE PRODUCER</small><h1>Team studio</h1></div><button class="primary" id="new">＋ New assignment</button></div>
+<div class="layout">
+<section><div class="heading"><h2>Studio team</h2><span id="count"></span></div>
+<form id="mentions"><input type="text" id="names" aria-label="Call teammates by handle" autocomplete="off" placeholder="Type @name to select teammates"><button>Choose</button></form>
+<p class="note" id="aliasNote" role="status"></p>
+<div id="team"></div>
+<p class="note">Select a portrait for the dossier. Check a name to assign work.</p></section>
+<section><div class="heading"><h2>Assignments</h2><button id="refresh">↻ Refresh</button></div>
+<div id="providers"></div><div id="jobs"></div></section>
+</div>
+<footer>AI personas · Text assignments only · No repository or chat access &nbsp; · &nbsp; <button id="download">Download team kit</button></footer>
+</section>
+<p id="notice" role="status">Checking access…</p>
+</main>
+<dialog id="panel"><button id="close" aria-label="Close">×</button><div id="panelBody"></div></dialog>
+<template id="compose">
+<form id="assignment"><small>DISPATCH DESK</small><h2>New assignment</h2>
+<label>Project<input required id="project" maxlength="80" placeholder="e.g. Teaching simulation"></label>
+<label>Brief<textarea id="brief" required rows="6" maxlength="16000" placeholder="What should the team return? Use public or synthetic information only."></textarea></label>
+<h3>Assign up to three specialists</h3><div id="pick"></div>
+<p class="note">Each selected model receives the project, brief and role instructions separately. No files or prior chats are attached. Never include patient data, secrets or private records.</p>
+<label class="consent"><input type="checkbox" required id="approve">I approve sending this text to the selected providers and any API or Netlify charges.</label>
+<p class="error" id="sendError" role="alert"></p><div class="actions"><button class="primary" id="send">Dispatch</button><button type="button" id="copy">Copy brief</button></div>
+</form></template>
+</body></html>

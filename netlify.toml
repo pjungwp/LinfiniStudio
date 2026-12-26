@@ -1,4 +1,4 @@
-# L'Infini Studio website. Static site in /public; three functions in /netlify/functions (live demo, coaching notes, Studio admin).
+# L’Infini Studio website and protected team workspace.
 [build]
   publish = "public"
 
@@ -31,3 +31,17 @@
   from = "/studio"
   to = "/studio.html"
   status = 200
+
+[[redirects]]
+  from = "/team"
+  to = "/team.html"
+  status = 200
+
+[[headers]]
+  for = "/team*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    X-Frame-Options = "DENY"
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "private, no-store"
