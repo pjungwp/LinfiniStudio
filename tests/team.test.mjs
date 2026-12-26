@@ -164,3 +164,26 @@ test('dynamic narration needs consent and is never saved as a clip',async()=>{
  assert.equal((await call(body,cookie)).status,400)
  for(const n of [1,2])assert.equal((await (await call({...body,confirm:true},cookie)).json()).audio,String(n))
 })
+test('Evelyn audition uses Noeul, fixed words, scoped access and chosen model',async()=>{
+ const {call,activate,opts}=fixture()
+ const {cookie}=await activate()
+ const calls=[]
+ opts.voice={live:async(...args)=>{calls.push(args);return 'answer'}}
+ const body={action:'live',sdp:'v=0',confirm:true,member:5,model:'gpt-live-1.1',audition:true,summary:'PRIVATE PROJECT'}
+ assert.equal((await call(body,cookie)).status,403)
+ await call({action:'scope',scope:'all'},cookie)
+ assert.equal((await call({...body,model:'other'},cookie)).status,400)
+ assert.equal((await call({...body,member:1},cookie)).status,400)
+ assert.equal((await call({...body,confirm:false},cookie)).status,403)
+ for(const model of ['gpt-live-1.1','gpt-live-1.2']){
+   opts.now+=20000
+   assert.equal((await call({...body,model},cookie)).status,200)
+   const [,voice,instructions,id,greeting]=calls.at(-1)
+   assert.equal(voice,'noeul')
+   assert.equal(id,model)
+   assert.match(instructions,/Seoul Korean/)
+   assert.doesNotMatch(instructions,/subtle|PRIVATE PROJECT/)
+   assert.match(greeting,/the second time/)
+ }
+ assert.equal(calls.length,2)
+})

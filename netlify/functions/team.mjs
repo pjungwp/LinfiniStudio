@@ -50,18 +50,19 @@ function studioVoice(key){
     async record(line,voice,accent){
       const reply=await new OpenAI({apiKey:key,timeout:18000,maxRetries:0}).chat.completions.create({
         model:'gpt-audio-1.5',modalities:['text','audio'],audio:{voice,format:'mp3'},store:false,
-        messages:[{role:'system',content:accent+'. Subtle natural delivery. Say exactly the supplied line once. No other words.'},{role:'user',content:line}]
+        messages:[{role:'system',content:accent+'. Natural delivery. Say exactly the supplied line once. No other words.'},{role:'user',content:line}]
       })
       const clip=reply.choices[0].message.audio
       const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
       if(!clip||norm(clip.transcript)!==norm(line))throw Error()
       return clip.data
     },
-    async live(sdp,voice,instructions){
+    async live(sdp,voice,instructions,model,greeting){
+      const input=greeting?[{type:'message',role:'developer',content:[{type:'input_text',text:greeting}]}]:undefined
       const response=await fetch('https://api.openai.com/v1/live/sessions',{
         method:'POST',signal:AbortSignal.timeout(18000),
         headers:{authorization:'Bearer '+key,'content-type':'application/json'},
-        body:JSON.stringify({session:{model:'gpt-live-1.2',instructions,store:false,audio:{output:{voice}},delegation:{type:'client'}},transport:{type:'webrtc',sdp}})
+        body:JSON.stringify({session:{model,input,instructions,store:false,audio:{output:{voice}},delegation:{type:'client'}},transport:{type:'webrtc',sdp}})
       })
       if(!response.ok)throw Error()
       const data=await response.json()

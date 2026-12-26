@@ -1,4 +1,4 @@
-import {turn,withAnswers,cast} from './briefing.js'
+import {turn,withAnswers,cast,evelynSample,evelynModels} from './briefing.js'
 'use strict'
 const $=id=>document.getElementById(id)
 function node(tag,value,cls){
@@ -75,12 +75,16 @@ $('logout').onclick=async()=>{
   try{await api('logout')}catch{$('authError').textContent='Sign-out could not be verified. Close this browser and clear site data.'}
 }
 function show(...children){
+  if(call?.audition)hangup()
   $('panelBody').replaceChildren(...children)
   if(!$('panel').open)$('panel').showModal()
   $('panel').scrollTop=0
 }
 $('close').onclick=()=>$('panel').close()
-$('panel').onclose=()=>$('panelBody').replaceChildren()
+$('panel').onclose=()=>{
+  if(call?.audition)hangup()
+  $('panelBody').replaceChildren()
+}
 function portrait(m){
   const img=node('img');img.src='data:image/webp;base64,'+m.portrait;img.alt=m.name
   return img
@@ -93,6 +97,7 @@ function dossier(i){
   const instructions=node('details')
   instructions.append(node('summary','Role instructions sent with a brief'),node('p',m.instructions))
   $('panelBody').append(instructions)
+  if(i===5)voiceComparison()
   if(i===0){
     const player=node('audio');player.src='data:audio/mpeg;base64,'+audio;player.controls=true
     $('panelBody').append(node('h3','Sample briefing'),player)
@@ -270,7 +275,13 @@ function hangup(){
   if(call){
     clearTimeout(call.limit)
     call.stream?.getTracks().forEach(t=>t.stop())
+    call.context?.close()
     call.peer?.close()
+    if(call.audition){
+      call.button.textContent='Play sample · paid'
+      call.select.disabled=false
+      call.scope.disabled=false
+    }
     call.output.srcObject=null
     call=null
   }
@@ -427,7 +438,7 @@ function showTurn(i){
   $('pause').disabled=needs
   $('pause').textContent=paused?'Resume':'Pause'
   $('next').textContent=needs?'Decide later':i===team.length-1?'Finish':'Next →'
-  $('accent').textContent=cast[i][0]+' · “'+slide.cue+'”'
+  $('accent').textContent=cast[i][0]+' · “'+slide.cue+'”'+(i===5?' · Live chat uses Noeul on '+evelynModel()+'. Recorded summaries use Marin.':'')
   voiceControls()
   meeting.scrollTop=0
   playCue()
@@ -459,19 +470,69 @@ $('scope').onchange=async()=>{
   catch(e){$('scope').value=scope;$('soundNote').textContent=e.message}
   finally{$('scope').disabled=false;voiceControls()}
 }
-$('talk').onclick=async()=>{
-  if(call)return hangup()
-  pauseTurn();interrupt()
-  if(!confirm('Start a paid AI call with '+team[current].name+'? OpenAI receives your microphone and the displayed summary. No private records.'))return
-  const active=call={output:new Audio()}
-  voiceControls()
-  $('soundNote').textContent='Connecting…'
-  function end(message){
-    if(call===active){hangup();$('soundNote').textContent=message}
+function evelynModel(){
+  const choice=localStorage.getItem('studio-evelyn-live')
+  return evelynModels.includes(choice)?choice:'gpt-live-1.2'
+}
+function voiceComparison(){
+  const select=node('select'),mode=$('scope').cloneNode(true),status=node('p','','meta')
+  select.setAttribute('aria-label','Evelyn live model')
+  mode.id='sampleScope'
+  mode.setAttribute('aria-label','Live chat access')
+  mode.value=scope
+  status.setAttribute('role','status')
+  for(const id of evelynModels)select.add(new Option(id.replace('gpt-live-','GPT-Live '),id))
+  select.value=evelynModel()
+  select.onchange=()=>{localStorage.setItem('studio-evelyn-live',select.value);status.textContent='Saved for Evelyn’s live calls on this device.'}
+  const play=button('Play sample · paid',()=>startVoice({select,button:play,status,scope:mode}),'primary')
+  play.disabled=scope!=='all'
+  mode.onchange=async()=>{
+    mode.disabled=play.disabled=true
+    $('scope').value=mode.value
+    await $('scope').onchange()
+    mode.value=scope
+    mode.disabled=false
+    play.disabled=scope!=='all'
+    status.textContent=scope==='all'?'Ready to audition.':'All team access is required for Evelyn.'
   }
-  active.limit=setTimeout(()=>end('Call ended.'),Math.min(180000,until-Date.now()))
+  const controls=node('div',null,'actions')
+  controls.append(play)
+  $('panelBody').append(node('h3','Evelyn · Noeul voice test'),node('p','“'+evelynSample+'”'),
+    node('p','Select All team to allow live access. The sample uses silent input, no microphone or project data. The model selection also applies to Evelyn’s live calls on this device.','meta'),
+    node('label','Live chat access'),mode,node('label','Live model'),select,controls,status)
+}
+$('talk').onclick=()=>startVoice()
+async function startVoice(audition){
+  if(call){hangup();if(audition)audition.status.textContent='Stopped.';return}
+  const member=audition?5:current
+  const model=member===5?evelynModel():'gpt-live-1.2'
+  if(!audition){pauseTurn();interrupt()}
+  const question=audition?'Play a paid Noeul sample on '+model+' for up to 20 seconds? Your microphone stays off.':'Start a paid AI call with '+team[member].name+'? OpenAI receives your microphone and the displayed summary. No private records.'
+  if(!confirm(question))return
+  const output=new Audio(),status=audition?.status||$('soundNote')
+  const active=call={output,audition:!!audition,...audition}
+  if(audition){
+    audition.button.textContent='Stop sample'
+    audition.select.disabled=audition.scope.disabled=true
+  }
+  voiceControls()
+  status.textContent='Connecting…'
+  function end(message){
+    if(call===active){hangup();status.textContent=message}
+  }
+  active.limit=setTimeout(()=>end(audition?'Sample session ended.':'Call ended.'),Math.min(audition?20000:180000,until-Date.now()))
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true})
+    let stream
+    if(audition){
+      const ctx=active.context=new AudioContext()
+      const silent=ctx.createMediaStreamDestination()
+      const source=ctx.createConstantSource()
+      source.offset.value=0
+      source.connect(silent)
+      source.start()
+      stream=silent.stream
+      await ctx.resume()
+    }else stream=await navigator.mediaDevices.getUserMedia({audio:true})
     if(call!==active){stream.getTracks().forEach(t=>t.stop());return}
     active.stream=stream
     const peer=active.peer=new RTCPeerConnection()
@@ -482,7 +543,7 @@ $('talk').onclick=async()=>{
     }
     peer.onconnectionstatechange=()=>{
       if(call!==active)return
-      if(peer.connectionState==='connected')$('soundNote').textContent='Live AI · microphone on'
+      if(peer.connectionState==='connected')status.textContent=audition?'Noeul · '+model+' · microphone off':'Live AI · microphone on'
       if(['failed','closed','disconnected'].includes(peer.connectionState))end('Call disconnected.')
     }
     stream.getTracks().forEach(t=>peer.addTrack(t,stream))
@@ -497,10 +558,11 @@ $('talk').onclick=async()=>{
       peer.onicegatheringstatechange=()=>{if(peer.iceGatheringState==='complete')done()}
     })
     if(call!==active)return
-    const {sdp}=await api('live',{member:current,confirm:true,sdp:peer.localDescription.sdp,summary:slide.line})
+    const {sdp}=await api('live',{member,model,audition:!!audition,confirm:true,sdp:peer.localDescription.sdp,summary:audition?undefined:slide.line})
     if(call===active)await peer.setRemoteDescription({type:'answer',sdp})
   }catch(e){end(e.message||'Microphone unavailable.')}
 }
 document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&call?.audition)hangup()
   if(document.hidden&&meeting.open){hangup();pauseTurn()}
 })

@@ -57,7 +57,7 @@ export const cast=[
   ['Light Indian English from Mumbai, crisp and bright','shimmer','aabha'],
   ['Subtle French inflection in English, expressive','coral','halo'],
   ['Light Nigerian English from Lagos, warm and direct','sage','marin'],
-  ['English with a gentle Korean accent from Seoul, patient and clear','marin','noeul'],
+  ['Speak English with a clearly audible, natural Seoul Korean accent. Keep Korean vowel sounds and sentence rhythm throughout, warm and patient','marin','noeul'],
   ['Subtle Spanish inflection in English, reflective','ash','stone']
 ]
 const quiet=[
@@ -89,3 +89,6 @@ export function turn(index,jobs,status,seen){
   if(kind==='quiet'&&index)data.line=cue
   return {...data,stamp,kind,variant,cue}
 }
+
+export const evelynSample='Good morning, Dr. Lin. I’d let the students try the conversation twice, then ask what they changed the second time.'
+export const evelynModels=['gpt-live-1.1','gpt-live-1.2']
