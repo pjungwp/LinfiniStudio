@@ -1,3 +1,4 @@
+import {turn,withAnswers,cast} from './briefing.js'
 'use strict'
 const $=id=>document.getElementById(id)
 function node(tag,value,cls){
@@ -15,6 +16,9 @@ function button(label,fn,cls){
 let team=[],models={},audio,portable,kit,challenge,until,timer,refreshing=false
 const selected=new Set()
 function lock(){
+  seen.clear()
+  $('record').checked=$('readReport').checked=false
+  stopMeeting()
   clearInterval(timer)
   $('panel').close()
   for(const id of ['team','panelBody','jobs','providers'])$(id).replaceChildren()
@@ -145,7 +149,7 @@ function compose(ids=[...selected],prior=null){
   $('panelBody').querySelector('h2').textContent=prior?'Review assignment':'New assignment'
   if(prior){
     $('project').value=prior.project
-    $('brief').value=('Review this earlier response. Identify errors and propose improvements.\n\n'+prior.brief+'\n\nPrior response:\n'+prior.result)
+    $('brief').value=('Review this earlier response. Identify errors and propose improvements.\n\n'+prior.brief+'\n\nPrior response:\n'+withAnswers(prior))
   }
   const options=team.map((m,i)=>{
     const row=node('label'),check=node('input'),provider=node('select')
@@ -206,7 +210,7 @@ function details(job){
   const actions=node('div',null,'actions')
   if(job.status==='Complete')actions.append(button('Review with '+(job.provider==='Claude'?'OpenAI':'Claude'),()=>compose([job.member],job),'primary'))
   actions.append(button('Copy handoff',async e=>{
-    try{await navigator.clipboard.writeText([job.project,job.brief,job.result].join('\n\n'));e.target.textContent='Copied'}
+    try{await navigator.clipboard.writeText([job.project,job.brief,withAnswers(job)].join('\n\n'));e.target.textContent='Copied'}
     catch{e.target.textContent='Select text to copy'}
   }))
   actions.append(button('Delete',async()=>{
@@ -214,7 +218,7 @@ function details(job){
     try{await api('remove',{id:job.id});$('panel').close();await refresh()}catch(e){alert(e.message)}
   }))
   show(node('small',m.name+' / '+job.model),node('h2',job.project),node('p',job.brief),node('h3',statusLabel(job)),
-    node('p',job.result||'No reply recorded yet. Reopen to see updates.'),actions)
+    node('p',withAnswers(job)||'No reply recorded yet. Reopen to see updates.'),actions)
 }
 function statusLabel(job){return job.status==='Running'&&Date.now()-job.created>90000?'Unconfirmed':job.status}
 async function refresh(){
@@ -240,7 +244,7 @@ async function refresh(){
 $('refresh').onclick=refresh
 async function openDesk(){
   const data=await api('open')
-  team=data.roster;portable=data.portable;models=data.models;audio=data.audio;until=data.until
+  team=data.roster; scope=data.scope; $("scope").value=scope;portable=data.portable;models=data.models;audio=data.audio;until=data.until
   $('gate').hidden=true;$('desk').hidden=false;$('logout').hidden=false;$('notice').textContent=''
   $('providers').replaceChildren(...Object.entries(models).map(([k,v])=>node('span',k+' · '+(v||'offline'),'tag'+(v?' on':''))))
   drawTeam()
@@ -250,4 +254,253 @@ async function openDesk(){
 window.addEventListener('pagehide',lock)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&team.length&&Date.now()>=until)lock()})
-openDesk().catch(e=>{lock();if(!e.message.startsWith('Sign in'))$('authError').textContent=e.message})
+queueMicrotask(()=>openDesk().catch(e=>{lock();if(!e.message.startsWith('Sign in'))$('authError').textContent=e.message}))
+
+// A briefing uses one board snapshot, so changes never reorder an active turn.
+const meeting=$('meeting'),seen=new Map(),meetingTurns=new Map(),player=new Audio()
+let scope='off',snapshot=[],current=0,slide,advance,paused=false,muted=false,revision=0,call
+function interrupt(){
+  revision++
+  clearTimeout(advance)
+  player.onended=player.onerror=null
+  player.pause()
+  player.removeAttribute('src')
+}
+function hangup(){
+  if(call){
+    clearTimeout(call.limit)
+    call.stream?.getTracks().forEach(t=>t.stop())
+    call.peer?.close()
+    call.output.srcObject=null
+    call=null
+  }
+  $('soundNote').textContent=''
+  voiceControls()
+}
+function stopMeeting(){
+  interrupt()
+  hangup()
+  meeting.close()
+  meetingTurns.clear()
+  snapshot=[];slide=null
+  for(const id of ['speaker','speakers','bullets','choices','accent'])$(id).replaceChildren()
+  $('step').textContent=''
+}
+meeting.oncancel=e=>{e.preventDefault();stopMeeting()}
+$('endMeeting').onclick=stopMeeting
+$('startMeeting').onclick=async()=>{
+  $('startMeeting').disabled=true
+  try{
+    const {jobs}=await api('jobs')
+    if(!team.length)return
+    snapshot=jobs
+    meeting.showModal()
+    showTurn(0)
+  }catch(e){$('notice').textContent=e.message}
+  finally{$('startMeeting').disabled=false}
+}
+function pauseTurn(){
+  paused=true
+  clearTimeout(advance)
+  player.pause()
+  $('pause').textContent='Resume'
+}
+function schedule(){
+  if(paused||current===team.length-1||!meeting.open)return
+  clearTimeout(advance)
+  advance=setTimeout(()=>showTurn(current+1),Math.max(5000,slide.line.split(/\s+/).length*430))
+}
+function voiceControls(){
+  $('talk').hidden=scope==='off'||scope==='alex'&&current!==0
+  $('talk').textContent=call?'End call':'Talk · paid'
+  $('narrate').textContent=muted?'Unmute briefing':'Mute briefing'
+}
+async function playCue(){
+  interrupt()
+  const token=revision
+  if(muted||!slide||call)return schedule()
+  $('soundNote').textContent='Checking saved audio…'
+  const {kind,variant,line}=slide
+  const narrate=$('readReport').checked&&(kind!=='quiet'||current===0)
+  try{
+    const clip=await api('clip',{member:current,kind,variant,confirm:$('record').checked})
+    if(token!==revision)return
+    const play=async(audio,label,done)=>{
+      if(token!==revision)return
+      player.src='data:audio/mpeg;base64,'+audio
+      $('soundNote').textContent=label
+      player.onended=done
+      player.onerror=()=>{$('soundNote').textContent='Clip unavailable';schedule()}
+      await player.play()
+    }
+    const summary=async()=>{
+      if(token!==revision)return
+      if(!narrate)return schedule()
+      $('soundNote').textContent='Preparing AI narration…'
+      try{
+        const response=await api('narrate',{member:current,summary:line,confirm:true})
+        await play(response.audio,'AI voice · temporary report',schedule)
+      }catch(e){
+        if(token===revision){$('soundNote').textContent=e.message;schedule()}
+      }
+    }
+    if(clip.audio)await play(clip.audio,'AI voice · saved cue',summary)
+    else{
+      $('soundNote').textContent='Text only · cue not yet recorded'
+      await summary()
+    }
+  }catch(e){
+    if(token!==revision)return
+    $('soundNote').textContent=e.name==='NotAllowedError'?'Tap the speaker portrait to replay.':e.message
+    schedule()
+  }
+}
+function decisionCard({question,options,job,i}){
+  const box=node('section',null,'decision')
+  const pick=node('select')
+  pick.setAttribute('aria-label',question)
+  pick.add(new Option('Select an answer…',''))
+  options.forEach(x=>pick.add(new Option(x,x)))
+  const note=node('div','Records your choice only. No action runs.','meta')
+  const save=button('Save choice',async()=>{
+    if(!pick.value)return
+    save.disabled=true;pick.disabled=true
+    try{
+      const result=await api('decide',{id:job.id,index:i,question,choice:pick.value})
+      job.answers=result.answers
+      if(!meeting.open||!box.isConnected)return
+      box.replaceChildren(node('strong','Saved · '+pick.value))
+      if(!$('choices').querySelector('select')){
+        $('next').textContent=current===team.length-1?'Finish':'Next →'
+        $('pause').disabled=false
+      }
+      renderNotes()
+      refresh()
+    }catch(e){note.textContent=e.message;save.disabled=false;pick.disabled=false}
+  },'primary')
+  save.disabled=true
+  pick.onchange=()=>{save.disabled=!pick.value}
+  box.append(node('small',job.project),node('h3',question),pick,save,note)
+  return box
+}
+function renderNotes(){
+  const notes=$('bullets')
+  notes.replaceChildren()
+  const rows=current?slide.own:snapshot
+  $('notes').hidden=!rows.length
+  for(const job of rows){
+    const list=node('ul')
+    const lines=(current||!job.member?withAnswers(job):'').split(/\n+/).filter(Boolean)
+    for(const s of [job.brief,...lines])list.append(node('li',s.replace(/^\s*[-•*]\s+/,'')))
+    notes.append(node('h3',job.project+' · '+statusLabel(job)),node('div',team[job.member].name+' · '+new Date(job.created).toLocaleString(),'meta'),list)
+  }
+}
+function showTurn(i){
+  interrupt();hangup()
+  current=i
+  const member=team[i]
+  slide=turn(i,snapshot,statusLabel,seen.get(i))
+  if(!seen.has(i)||!meetingTurns.has(i))meetingTurns.set(i,slide)
+  else if(!slide.decisions.length&&!meetingTurns.get(i).decisions.length)slide=meetingTurns.get(i)
+  seen.set(i,slide.stamp)
+  const needs=slide.decisions.length>0
+  paused=needs
+  $('step').textContent='STAFF BRIEFING   /   0'+(i+1)+' OF 0'+team.length
+  $('speakers').replaceChildren(...team.map((m,j)=>{
+    const tab=button('',()=>showTurn(j))
+    if(i===j)tab.onclick=()=>{if(!call)playCue()}
+    tab.title=m.name
+    tab.setAttribute('aria-current',String(i===j))
+    tab.append(portrait(m))
+    return tab
+  }))
+  const text=node('div')
+  text.append(node('small',member.role),node('h2',member.name))
+  if(i&&slide.own.length)text.append(node('div',slide.own[0].project,'meta'))
+  text.append(node('p',slide.line))
+  $('speaker').replaceChildren(portrait(member),text)
+  $('choices').replaceChildren(...slide.decisions.map(decisionCard))
+  $('notes').open=false
+  $('settings').open=false
+  renderNotes()
+  $('back').disabled=!i
+  $('pause').disabled=needs
+  $('pause').textContent=paused?'Resume':'Pause'
+  $('next').textContent=needs?'Decide later':i===team.length-1?'Finish':'Next →'
+  $('accent').textContent=cast[i][0]+' · “'+slide.cue+'”'
+  voiceControls()
+  meeting.scrollTop=0
+  playCue()
+}
+$('next').onclick=()=>current===team.length-1?stopMeeting():showTurn(current+1)
+$('back').onclick=()=>showTurn(current-1)
+$('pause').onclick=()=>{
+  if(!paused)return pauseTurn()
+  hangup()
+  $('notes').open=$('settings').open=false
+  paused=false;$('pause').textContent='Pause'
+  if(player.src&&!player.ended&&!muted)player.play().catch(schedule)
+  else schedule()
+}
+for(const id of ['settings','notes'])$(id).ontoggle=()=>{if($(id).open)pauseTurn()}
+for(const id of ['record','readReport'])$(id).onchange=()=>{
+  if(call)return
+  if($(id).checked){muted=false;voiceControls();playCue()}
+  else interrupt()
+}
+$('narrate').onclick=()=>{
+  muted=!muted;voiceControls();$('soundNote').textContent=''
+  if(!call)playCue()
+}
+$('scope').onchange=async()=>{
+  hangup();pauseTurn()
+  $('scope').disabled=true
+  try{scope=(await api('scope',{scope:$('scope').value})).scope}
+  catch(e){$('scope').value=scope;$('soundNote').textContent=e.message}
+  finally{$('scope').disabled=false;voiceControls()}
+}
+$('talk').onclick=async()=>{
+  if(call)return hangup()
+  pauseTurn();interrupt()
+  if(!confirm('Start a paid AI call with '+team[current].name+'? OpenAI receives your microphone and the displayed summary. No private records.'))return
+  const active=call={output:new Audio()}
+  voiceControls()
+  $('soundNote').textContent='Connecting…'
+  function end(message){
+    if(call===active){hangup();$('soundNote').textContent=message}
+  }
+  active.limit=setTimeout(()=>end('Call ended.'),Math.min(180000,until-Date.now()))
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true})
+    if(call!==active){stream.getTracks().forEach(t=>t.stop());return}
+    active.stream=stream
+    const peer=active.peer=new RTCPeerConnection()
+    peer.ontrack=e=>{
+      if(call!==active)return
+      active.output.srcObject=new MediaStream([e.track])
+      active.output.play().catch(()=>end('Audio playback blocked.'))
+    }
+    peer.onconnectionstatechange=()=>{
+      if(call!==active)return
+      if(peer.connectionState==='connected')$('soundNote').textContent='Live AI · microphone on'
+      if(['failed','closed','disconnected'].includes(peer.connectionState))end('Call disconnected.')
+    }
+    stream.getTracks().forEach(t=>peer.addTrack(t,stream))
+    peer.createDataChannel('oai-events').onmessage=e=>{
+      const event=JSON.parse(e.data)
+      if(event.type==='error')end('Voice session ended.')
+    }
+    await peer.setLocalDescription(await peer.createOffer())
+    if(peer.iceGatheringState!=='complete')await new Promise(resolve=>{
+      const done=()=>{clearTimeout(timeout);peer.onicegatheringstatechange=null;resolve()}
+      const timeout=setTimeout(done,3000)
+      peer.onicegatheringstatechange=()=>{if(peer.iceGatheringState==='complete')done()}
+    })
+    if(call!==active)return
+    const {sdp}=await api('live',{member:current,confirm:true,sdp:peer.localDescription.sdp,summary:slide.line})
+    if(call===active)await peer.setRemoteDescription({type:'answer',sdp})
+  }catch(e){end(e.message||'Microphone unavailable.')}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&meeting.open){hangup();pauseTurn()}
+})

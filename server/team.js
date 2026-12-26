@@ -1,3 +1,5 @@
+import {voiceAction} from './voice.js'
+import {questions} from '../public/briefing.js'
 import {createHash,randomBytes,scrypt,timingSafeEqual} from 'node:crypto'
 import {promisify} from 'node:util'
 import {TOTP,Secret} from 'otpauth'
@@ -38,7 +40,7 @@ async function rate(store,ip,now){
   if(times.length>=8)return false
   return (await store.setJSON(key,[...times,now],rec?{onlyIfMatch:rec.etag}:{onlyIfNew:true})).modified===true
 }
-export async function team(request,{store,ip,activation,models,run,now=Date.now()}){
+export async function team(request,{store,ip,activation,models,run,voice,now=Date.now()}){
   const origin=new URL(request.url).origin
   if(request.method!=='POST'||request.headers.get('origin')!==origin||
     request.headers.get('content-type')?.split(';')[0]!=='application/json')return fail(403,'Same-site requests only.')
@@ -90,7 +92,8 @@ export async function team(request,{store,ip,activation,models,run,now=Date.now(
   }
   const login=session&&await get(session)
   if(!login||login.origin!==origin||login.until<=now)return fail(401,'Sign in to open the studio.')
-  if(b.action==='open')return answer({...await get('profiles'),models,until:login.until})
+  if(['clip','scope','live','narrate'].includes(b.action))return voiceAction(b,{store,get,answer,fail,voice,models,session,now})
+  if(b.action==='open')return answer({...await get('profiles'),scope:await get('voice-scope')||'off',models,until:login.until})
   if(b.action==='jobs'){
     const {blobs}=await store.list({prefix:'job/'})
     const jobs=(await Promise.all(blobs.map(x=>get(x.key)))).filter(Boolean)
@@ -98,6 +101,18 @@ export async function team(request,{store,ip,activation,models,run,now=Date.now(
   }
   if(!text(b.id,36)||!idPattern.test(b.id))return fail(400,'Invalid assignment.')
   const key='job/'+b.id
+  if(b.action==='decide'){
+    const rec=await store.getWithMetadata(key,{type:'json'})
+    const job=rec?.data
+    if(job?.status!=='Complete')return fail(409,'Assignment no longer available.')
+    const item=Number.isInteger(b.index)&&questions(job.result)[b.index]
+    if(!item||item.question!==b.question||!item.options.includes(b.choice))return fail(400,'Invalid decision.')
+    if(job.answers?.[b.index])return fail(409,'Decision already recorded. Reopen the briefing.')
+    const answers={...job.answers,[b.index]:{question:item.question,choice:b.choice,at:now}}
+    const saved=await store.setJSON(key,{...job,answers},{onlyIfMatch:rec.etag})
+    if(!saved.modified)return fail(409,'Assignment changed. Reopen the briefing.')
+    return answer({answers})
+  }
   if(b.action==='remove'){
     const job=await get(key)
     if(job?.status==='Running'&&now-job.created<90000)return fail(409,'Wait until this assignment finishes.')

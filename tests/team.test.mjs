@@ -101,3 +101,66 @@ test('provider SDKs send only the assigned text and role, with no tools or real 
    fields.forEach((k,i)=>{if(before[i]===undefined)delete process.env[k];else process.env[k]=before[i]})
  }
 })
+
+import {questions,turn,phrases,cast} from '../public/briefing.js'
+test('briefing reports and random cue banks',()=>{
+ for(let m=0;m<7;m++){
+   for(const kind of ['opening','update','decision','quiet'])assert.ok(new Set(phrases(m,kind)).size>=5)
+   assert.equal(turn(m,[],j=>j.status).kind,'quiet')
+ }
+ assert.equal(new Set(cast.map(x=>x[0])).size,7)
+ const jobs=[{member:1,id:'a',status:'Complete',result:'Review is complete. Extra detail.\nApproval: Continue?'}]
+ assert.equal(turn(1,jobs,j=>j.status).line,'Review is complete.')
+ assert.equal(turn(1,jobs,j=>j.status).kind,'decision')
+ assert.match(turn(0,jobs,j=>j.status).line,/1 decision/)
+ assert.deepEqual(questions('Decision: Choose one\nOptions: A | B')[0].options,['A','B'])
+ assert.equal(questions('Would you prefer blue or green?')[0].options[1],'green')
+})
+test('approval records are scoped, validated, and never dispatch',async()=>{
+ const {call,activate,opts}=fixture()
+ const {cookie}=await activate()
+ let count=0
+ opts.run=async()=>{count++;return 'Ready.\nApproval: Proceed?'}
+ const id=randomUUID()
+ await call({action:'run',id,project:'Demo',brief:'Proof',model:'gpt-test',member:1,provider:'OpenAI',confirm:true},cookie)
+ const body={action:'decide',id,question:'Proceed?',index:0,choice:'Approve'}
+ assert.equal((await call(body)).status,401)
+ assert.equal((await call({...body,choice:'other'},cookie)).status,400)
+ assert.equal((await call(body,cookie)).status,200)
+ assert.equal((await call(body,cookie)).status,409)
+ assert.equal((await (await call({action:'jobs'},cookie)).json()).jobs[0].answers[0].choice,'Approve')
+ assert.equal(count,1)
+})
+test('live scope enforced separately from paid recording and cached playback',async()=>{
+ const {call,activate,opts}=fixture()
+ const {cookie}=await activate()
+ let recorded=0,live=0
+ opts.voice={record:async()=>{recorded++;return 'mock'},live:async()=>{live++;return 'answer'}}
+ const clip={action:'clip',member:3,kind:'quiet',variant:4}
+ const talk={action:'live',member:0,sdp:'v=0',confirm:true}
+ assert.equal((await call(clip)).status,401)
+ assert.equal((await call(talk,cookie)).status,403)
+ assert.equal((await (await call(clip,cookie)).json()).audio,null)
+ assert.equal(recorded,0)
+ await call({...clip,confirm:true},cookie)
+ assert.equal((await (await call(clip,cookie)).json()).audio,'mock')
+ assert.equal(recorded,1)
+ await call({action:'scope',scope:'alex'},cookie)
+ assert.equal((await call({...talk,member:1},cookie)).status,403)
+ assert.equal((await call(talk,cookie)).status,200)
+ opts.now+=20000
+ await call({action:'scope',scope:'all'},cookie)
+ assert.equal((await call({...talk,member:2},cookie)).status,200)
+ await call({action:'scope',scope:'off'},cookie)
+ assert.equal((await call(talk,cookie)).status,403)
+ assert.equal(live,2)
+})
+test('dynamic narration needs consent and is never saved as a clip',async()=>{
+ const {call,activate,opts}=fixture()
+ const {cookie}=await activate()
+ let requests=0
+ opts.voice={record:async()=>String(++requests)}
+ const body={action:'narrate',member:0,summary:'Two reports are in.'}
+ assert.equal((await call(body,cookie)).status,400)
+ for(const n of [1,2])assert.equal((await (await call({...body,confirm:true},cookie)).json()).audio,String(n))
+})

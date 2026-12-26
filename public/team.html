@@ -5,7 +5,7 @@
 <title>Team · L’Infini Studio</title>
 <link rel="stylesheet" href="/team.css">
 <link rel="icon" href="/brand/favicon-dark.png">
-<script defer src="/team.js"></script>
+<script type="module" src="/team.js"></script>
 </head>
 <body>
 <header><div class="wrap"><a href="/" class="logo">L’Infini <em>Studio</em></a><span class="label">Private workspace</span><button id="logout" hidden>Lock studio</button></div></header>
@@ -24,7 +24,7 @@
 <p class="error" role="alert" id="authError"></p><button type="button" id="switch">First visit? Set up access</button>
 </form></section>
 <section id="desk" hidden>
-<div class="top"><div><small>EXECUTIVE PRODUCER</small><h1>Team studio</h1></div><button class="primary" id="new">＋ New assignment</button></div>
+<div class="top"><div><small>EXECUTIVE PRODUCER</small><h1>Team studio</h1></div><div class="deskbuttons"><button id="startMeeting">▶ Start staff briefing</button><button class="primary" id="new">＋ New assignment</button></div></div>
 <div class="layout">
 <section><div class="heading"><h2>Studio team</h2><span id="count"></span></div>
 <form id="mentions"><input type="text" id="names" aria-label="Call teammates by handle" autocomplete="off" placeholder="Type @name to select teammates"><button>Choose</button></form>
@@ -38,6 +38,21 @@
 </section>
 <p id="notice" role="status">Checking access…</p>
 </main>
+<dialog id="meeting" aria-label="Staff briefing">
+<div class="line"><small id="step"></small><button id="endMeeting" aria-label="Close briefing">×</button></div>
+<div id="speakers"></div>
+<div id="speaker" aria-live="polite"></div>
+<div id="choices"></div>
+<details id="notes"><summary>Expand briefing notes</summary><div id="bullets"></div></details>
+<div class="line" id="transport"><button id="back">Back</button><button id="pause">Pause</button><button id="next" class="primary">Next →</button></div>
+<div class="line sound"><button id="narrate">Mute briefing</button><label>Live chat <select id="scope"><option value="off">Off</option><option value="alex">Alex only</option><option value="all">All team</option></select></label><button id="talk" hidden>Talk</button></div>
+<div id="soundNote" class="meta" role="status"></div>
+<details id="settings"><summary>AI voices &amp; recordings</summary>
+<p class="meta" id="accent"></p>
+<label class="consent"><input id="record" type="checkbox">Generate missing cues as they come up this session (paid OpenAI audio).</label>
+<label class="consent"><input id="readReport" type="checkbox">Read changing summaries aloud via OpenAI (paid per reading, no clip saved).</label>
+<p class="meta">Only scripted cues are saved. They play even when live chat is off. Live chat shares your mic and the displayed summary with OpenAI for up to 3 minutes. No patient data or secrets.</p></details>
+</dialog>
 <dialog id="panel"><button id="close" aria-label="Close">×</button><div id="panelBody"></div></dialog>
 <template id="compose">
 <form id="assignment"><small>DISPATCH DESK</small><h2>New assignment</h2>
